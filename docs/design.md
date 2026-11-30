@@ -148,8 +148,6 @@ loop edits a `SKILL.md` description), trigger phrases can quietly overlap and hi
 between skills (for example, two skills claiming the same `"run a tick"` or deploy phrase).
 
 Before merging a new or modified `SKILL.md` into a multi-skill fleet:
-1. Run a pairwise trigger-overlap check across all installed skill descriptions and frontmatter
-   `name` fields (catching duplicate `name` declarations across distinct paths as well as
-   shared quoted trigger phrases).
+1. Run a pairwise trigger-overlap check including the proposed `SKILL.md` alongside every installed skill (checking both descriptions and frontmatter `name` fields). When modifying an already-installed skill, evaluate the proposed version against the other installed skills rather than comparing old and new copies of itself.
 2. Keep deterministic `/slash` invocations highest priority; collision checks only guard
    natural-language routing so the loop's `/heartbeat-kit` trigger stays unambiguous.
