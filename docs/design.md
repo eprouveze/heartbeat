@@ -140,3 +140,14 @@ State lives in `~/.heartbeat/`, outside `~/.claude/`, so dotfile syncs can't clo
 carry one machine's state to another — each deployment is isolated. And no model name
 appears in the protocol or state: run the gate on the cheapest tier available, the act
 step on the most capable, whatever those happen to be on the machine.
+
+## Merge-time skill collision checks
+
+When an adopted heartbeat deployment installs multiple skills (or an Rung-6 self-improvement
+loop edits a `SKILL.md` description), trigger phrases can quietly overlap and hijack routing
+between skills (for example, two skills claiming the same `"run a tick"` or deploy phrase).
+
+Before merging a new or modified `SKILL.md` into a multi-skill fleet:
+1. Run a pairwise trigger-overlap check including the proposed `SKILL.md` alongside every installed skill (checking both descriptions and frontmatter `name` fields). When modifying an already-installed skill, evaluate the proposed version against the other installed skills rather than comparing old and new copies of itself.
+2. Keep deterministic `/slash` invocations highest priority; collision checks only guard
+   natural-language routing so the loop's `/heartbeat-kit` trigger stays unambiguous.
