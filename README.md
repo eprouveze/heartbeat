@@ -22,6 +22,7 @@ empty ticks treated as good ticks, and durability/liveness so a silent death is 
 | Liveness watchdog | `.github/workflows/heartbeat-liveness.yml` | Off-machine alert when no tick has been pushed within a threshold |
 | Gate sources example | `examples/sources.md` | Starter template for the one part you configure — what ground truth the gate reads |
 | Board engine | `lib/board.py` + `lib/config.py` | Lock-guarded, file-per-card board read/write with a provenance ratchet (paths/columns in `config.py`) |
+| Semantic envelope | `lib/semantic_envelope.py` + `hooks/pre-tool-use-guard.sh` | Declarative spec (`examples/envelope-rules.json`), structured repair feedback, and XDG violation spooling |
 | Injection sanitizer | `lib/injection_sanitize.py` | Layer-1 producer-boundary defang of untrusted text + provenance stamp |
 | Seeded prompt | `lib/seeded_prompt.py` | Layer-2 data-fenced prompt builder for opening a card into a session |
 | Example producer | `lib/example_producer.py` | The sanitize → stamp → upsert-through-the-ratchet pattern, end to end |
@@ -93,10 +94,13 @@ touch ~/.heartbeat-stop
 - **Predictions before actions.** Significant actions append a falsifiable prediction to
   `~/.heartbeat/ledger.jsonl` (statement, verification command, success regex, baseline,
   deadline) BEFORE acting. Post-hoc entries are rejected.
-- **Hard envelope.** Branch/commit/PR/draft/read are free. Prod-merge, deploy, spend,
-  send-to-humans are queued to the board's "Waiting on owner" column, never done — and a
+- **Hard envelope & semantic repair.** Branch/commit/PR/draft/read are free. Prod-merge, deploy, spend,
+  send-to-humans are queued to the board's "Waiting on owner" column, never done, and a
   queued card is only ever executed later behind a content-hashed, freshness-checked owner
-  approval.
+  approval. Deterministic hooks (`hooks/pre-tool-use-guard.sh` + `lib/semantic_envelope.py`)
+  drive rules from `examples/envelope-rules.json`, emit `[RULE <id>] Blocked: ... Fix: ...`
+  repair feedback on block, and spool violations out of band to XDG state (`$XDG_STATE_HOME/heartbeat/violations.jsonl`
+  or `$HEARTBEAT_VIOLATIONS_LOG`).
 - **Adversarial review.** Significant work products get a fresh-context refute pass before
   they're queued for the owner.
 - **Prompt-injection defense in depth.** Untrusted text scraped into a card is defanged at

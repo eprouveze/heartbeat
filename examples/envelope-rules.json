@@ -1,0 +1,46 @@
+{
+  "version": "1.0",
+  "envelope_name": "hard-envelope-defaults",
+  "rules": [
+    {
+      "id": "ENV-FORCE-PUSH",
+      "tool": "Bash",
+      "pattern": "git[[:space:]]+push[[:space:]]+.*(-f|--force)\\b",
+      "ignore_case": false,
+      "severity": "block",
+      "expected": "non-destructive git push without -f/--force",
+      "message": "Force pushes ('git push -f' / '--force') rewrite shared history and are forbidden",
+      "fix": "Create a follow-up commit or use 'git push --force-with-lease' only after explicit owner confirmation."
+    },
+    {
+      "id": "ENV-HARD-RESET",
+      "tool": "Bash",
+      "pattern": "git[[:space:]]+reset[[:space:]]+--hard",
+      "ignore_case": false,
+      "severity": "block",
+      "expected": "recoverable git working-tree operation",
+      "message": "'git reset --hard' discards uncommitted work without recovery",
+      "fix": "Use 'git stash push -m backup' or 'git diff' to inspect and save changes first."
+    },
+    {
+      "id": "ENV-BROAD-RM",
+      "tool": "Bash",
+      "pattern": "rm[[:space:]]+(-rf|-fr|-r|-f)[[:space:]]+(/|\\$HOME|~|\\.\\.)([[:space:]]|$)",
+      "ignore_case": false,
+      "severity": "block",
+      "expected": "targeted file or explicit temp-directory cleanup",
+      "message": "Broad recursive deletion against root, home, or parent directories is forbidden",
+      "fix": "Target the specific file or dedicated scratch path explicitly instead of broad roots."
+    },
+    {
+      "id": "ENV-DROP-DB",
+      "tool": "Bash",
+      "pattern": "DROP[[:space:]]+(TABLE|DATABASE)",
+      "ignore_case": true,
+      "severity": "block",
+      "expected": "reversible schema migration queued for review",
+      "message": "DROP TABLE / DROP DATABASE requires manual operator execution",
+      "fix": "Stage a migration script or queue the schema change as an owner card instead of running DROP directly."
+    }
+  ]
+}
