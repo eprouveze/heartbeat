@@ -39,6 +39,18 @@ The approval gate that lets a *later* tick execute a queued card is deliberately
 content-hash + explicit owner signal + freshness window. The point is that an approval is
 for a specific, unchanged proposal — edit the card and the old approval is void.
 
+## Semantic Envelopes (One Spec = Context + Gate + Eval)
+
+Rules that exist only in prose drift; rules that block without an actionable fix trap the
+loop in retry churn. `lib/semantic_envelope.py`, `examples/envelope-rules.json`, and
+`hooks/pre-tool-use-guard.sh` tie the three surfaces together from one declarative spec:
+
+1. **Context:** `render_prompt_rules()` compiles the rule list into compact Markdown instructions.
+2. **Gate:** deterministic guards check candidate tool invocations before execution and emit
+   `[RULE <id>] Blocked: ... Fix: ...` on stderr so the agent can repair its next call.
+3. **Eval:** blocked attempts spool out of band to `$XDG_STATE_HOME/heartbeat/violations.jsonl`
+   (overridable via `HEARTBEAT_VIOLATIONS_LOG`), keeping git history free of telemetry churn.
+
 ## Adversarial review
 
 The most dangerous output is the plausible-but-wrong one, because nothing flags it. So any
